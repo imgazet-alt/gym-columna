@@ -256,6 +256,9 @@ function showPeriod(P) {
   // series por grupo estimadas con la rutina de cada dia
   const G = {}
   L.forEach(s => { const tpl = N.DG[s.k] || {}, tt = Object.values(tpl).reduce((a, v) => a + v, 0); if (tt) for (const g in tpl) G[g] = (G[g] || 0) + tpl[g] * s.n / tt })
+  // si el periodo viene en varios QR, se escala al total de series de todo el periodo
+  const ln = L.reduce((a, s) => a + s.n, 0)
+  if (P.parts > 1 && ln) for (const g in G) G[g] *= T.sets / ln
   // dias por semana
   const W = []
   for (let w = MON(P.from); w <= last; w = new Date(w.getFullYear(), w.getMonth(), w.getDate() + 7)) {
@@ -277,7 +280,7 @@ function showPeriod(P) {
   const stops = L.filter(s => s.f & 2).length, soft = L.filter(s => s.f & 4).length
   const range = P.from.getDate() + ' ' + MONTHS[P.from.getMonth()].slice(0, 3) + ' ' + P.from.getFullYear() + ' al ' +
     last.getDate() + ' ' + MONTHS[last.getMonth()].slice(0, 3) + ' ' + last.getFullYear()
-  const partNote = P.parts > 1 ? '<p class="note">Parte ' + P.part + ' de ' + P.parts + ': los totales y promedios son de todo el periodo; el radar, el calendario y la lista usan ' +
+  const partNote = P.parts > 1 ? '<p class="note">Parte ' + P.part + ' de ' + P.parts + ': los totales, promedios y el radar son de todo el periodo (el radar, estimado); el calendario y la lista muestran ' +
     L.length + ' de ' + T.n + ' rutinas. Escanea los otros QR del reloj para ver el resto.</p>' : ''
   const perWeekKc = span >= 7 ? '~' + nf(T.kc / weeks) : '~' + nf(T.kc)
   rep.innerHTML = '<div class="brand">GYM COLUMNA<span>Reporte del periodo</span></div>' +
