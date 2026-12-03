@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gym Columna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un cuaderno de gimnasio, directo y motivador, sin adornos.
+   IDEA: la hoja del registro del gym, como un ticket con los numeros grandes.
+   PICTURE: la tarjeta con las cifras del dia y barras de volumen por ejercicio.
+   COLOUR and TYPE: los colores del reloj (verde de accion, naranja de kcal), Barlow Condensed + Inter.
+   LAYOUT: una columna estrecha para el celular; la tarjeta primero, la tabla despues. */
+:root{color-scheme:light dark;--bg:light-dark(#eef2ee,#070a08);--card:light-dark(#ffffff,#121a15);--ink:light-dark(#0f1a13,#eef5f0);
+  --mut:light-dark(#5b6b61,#93a39a);--line:light-dark(#dbe3dd,#25322a);--acc:light-dark(#15803d,#22c55e);--accbg:light-dark(#dcfce7,#0f2a19);
+  --kc:light-dark(#c2410c,#fb923c);--bad:light-dark(#b91c1c,#f87171)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:18px 14px 40px}
+.brand{display:flex;justify-content:space-between;align-items:baseline;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.02em;color:var(--acc)}
+.brand span{color:var(--mut);font:400 13px Inter,sans-serif}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 18px;margin-top:12px}
+h1{font:700 clamp(38px,11vw,52px)/1.02 'Barlow Condensed',sans-serif;margin:4px 0 2px;text-wrap:balance}
+.when{color:var(--mut);font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;margin-top:8px;background:var(--accbg);color:var(--acc)}
+.tag.bad{background:light-dark(#fee2e2,#3a1212);color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.st{border-radius:16px;padding:12px 14px;background:light-dark(#f4f7f5,#0c120e);border:1px solid var(--line)}
+.st b{display:block;font:700 clamp(34px,10vw,44px)/1 'Barlow Condensed',sans-serif;white-space:nowrap}
+.st small{color:var(--mut);font-size:13px}
+.st.kc{background:light-dark(#fff1e6,#24150a);border-color:light-dark(#fed7aa,#4a2a12)}.st.kc b{color:var(--kc)}
+h2{font:700 24px/1.1 'Barlow Condensed',sans-serif;margin:26px 0 8px}
+.ex{padding:12px 0;border-top:1px solid var(--line)}
+.ex:first-child{border-top:0}
+.exh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.exh strong{font-weight:600}.exh em{font-style:normal;color:var(--mut);font-size:13px;white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:var(--line);margin:7px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:3px;transform-origin:left;animation:g .7s ease-out both}
+@keyframes g{from{transform:scaleX(0)}}@media(prefers-reduced-motion:reduce){.bar i,.col i{animation:none}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font:600 17px 'Barlow Condensed',sans-serif;padding:3px 10px;border-radius:9px;background:light-dark(#f1f5f2,#18231c);white-space:nowrap}
+.cols{display:flex;align-items:flex-end;gap:6px;height:150px;margin-top:8px;padding-bottom:2px;border-bottom:1px solid var(--line)}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.col i{display:block;width:100%;max-width:36px;border-radius:6px 6px 2px 2px;background:var(--kc);animation:g2 .7s ease-out both;transform-origin:bottom}
+@keyframes g2{from{transform:scaleY(0)}}
+.col small{font-size:12px;color:var(--mut);white-space:nowrap}
+.col.cur i{background:var(--acc)}
+.labels{display:flex;gap:6px}.labels span{flex:1;text-align:center;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:13px;padding:6px 4px;border-bottom:1px solid var(--line)}
+td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.foot{color:var(--mut);font-size:13px;margin-top:14px}
+button{font:600 16px Inter,sans-serif;min-height:48px;width:100%;border:0;border-radius:14px;background:var(--acc);color:light-dark(#fff,#04130a);margin-top:16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--kc);outline-offset:2px}
+.hint{font-size:14px;color:var(--mut);margin-top:10px}
+ol{padding-left:20px}li{margin:6px 0}
+.stats.one{grid-template-columns:minmax(0,1fr)}
+.note{font-size:14px;background:light-dark(#fef3c7,#2a2208);border-radius:12px;padding:10px 12px;margin:12px 0 0}
+.cals{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.cal h3{font:700 20px 'Barlow Condensed',sans-serif;margin:0 0 6px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.grid span{font-size:14px;line-height:34px;border-radius:9px;font-variant-numeric:tabular-nums}
+.grid .h{color:var(--mut);font-size:12px;line-height:20px}
+.grid .d{background:light-dark(#f1f5f2,#18231c)}
+.grid .on{background:var(--acc);color:light-dark(#fff,#04130a);font-weight:700}
+.grid .stop{background:var(--bad);color:#fff;font-weight:700}
+.grid .out{opacity:.3}
+.dot{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px}.dot.on{background:var(--acc)}.dot.stop{background:var(--bad)}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<main id="app"><div class="brand">GYM COLUMNA</div><p>Cargando...</p></main>
+<script>
+{
+const N = {"E": {"cal": ["Calentamiento", 0, 0, 1], "est": ["Estiramiento final", 0, 0, 1], "db": ["Dead bug", 0, 0, 0], "bd": ["Bird dog", 0, 0, 0], "plk": ["Plancha", 0, 1, 0], "pa": ["Pallof press", 1, 0, 0], "prm": ["Prensa sentada (pies medio)", 1, 0, 0], "pra": ["Prensa sentada (pies altos)", 1, 0, 0], "ext": ["Extension de cuadriceps", 1, 0, 0], "ex1": ["Extension a una pierna", 1, 0, 0], "cfs": ["Curl femoral sentado", 1, 0, 0], "cfa": ["Curl femoral acostado", 1, 0, 0], "ht": ["Hip thrust en maquina", 1, 0, 0], "abd": ["Abductores", 1, 0, 0], "adu": ["Aductores", 1, 0, 0], "gem": ["Pantorrilla sentado", 1, 0, 0], "pp": ["Press de pecho en maquina", 1, 0, 0], "pi": ["Press inclinado en maquina", 1, 0, 0], "pd": ["Pec deck", 1, 0, 0], "cp": ["Cruce de poleas", 1, 0, 0], "jl": ["Jalon al pecho", 1, 0, 0], "jn": ["Jalon agarre neutro", 1, 0, 0], "rm": ["Remo con apoyo de pecho", 1, 0, 0], "rh": ["Remo Hammer", 1, 0, 0], "pm": ["Pullover en maquina", 1, 0, 0], "ph": ["Press de hombro en maquina", 1, 0, 0], "el": ["Elevaciones laterales", 1, 0, 0], "ep": ["Lateral en polea (1 brazo)", 1, 0, 0], "pdr": ["Pajaros en pec deck invertido", 1, 0, 0], "fp": ["Face pull en polea", 1, 0, 0], "cbp": ["Curl en polea", 1, 0, 0], "cs": ["Curl Scott en maquina", 1, 0, 0], "cm": ["Curl martillo polea (cuerda)", 1, 0, 0], "tp": ["Triceps en polea", 1, 0, 0], "pf": ["Press frances en polea", 1, 0, 0], "fm": ["Triceps en maquina (fondos)", 1, 0, 0]}, "D": {"ta": "Torso A", "pa": "Pierna A", "tb": "Torso B", "pb": "Pierna B", "bh": "Brazos y hombros", "pe": "Pecho", "es": "Espalda", "ho": "Hombros", "br": "Brazos", "ea": "Empuje A", "eb": "Empuje B", "ra": "Tiron A", "rb": "Tiron B", "fa": "Cuerpo completo A", "fb": "Cuerpo completo B", "fc": "Cuerpo completo C"}}
+const DAYS = 'domingo lunes martes miercoles jueves viernes sabado'.split(' ')
+const MONTHS = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ')
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const b36 = s => { const v = parseInt(s, 36); return isNaN(v) ? 0 : v }
+const fw = w => (Math.round(w * 10) % 10 ? (Math.round(w * 10) / 10).toFixed(1) : String(Math.round(w)))
+const two = n => (n < 10 ? '0' : '') + n
+const dayName = k => N.D[k] || k.toUpperCase()
+const exName = id => (N.E[id] || [id])[0]
+const longDate = d => DAYS[d.getDay()] + ' ' + d.getDate() + ' de ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + ', ' + two(d.getHours()) + ':' + two(d.getMinutes())
+const shortDate = d => two(d.getDate()) + '/' + two(d.getMonth() + 1)
+const isoDate = d => d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate())
+const nf = n => Math.round(n).toLocaleString('es')
+const app = document.getElementById('app')
+let copyText = ''
+
+// enlace de una rutina: r-1-<minutos>-<dia>-<seg>-<kcal>-<flags>-<nEj> y por ejercicio <id>-<nSeries>-<peso*10>-<reps>...
+function parseSession(t) {
+  const s = { d: new Date(b36(t[2]) * 60000), k: t[3], dur: b36(t[4]), kc: b36(t[5]), f: b36(t[6]), ex: [] }
+  let i = 8
+  for (let e = 0; e < b36(t[7]) && i < t.length; e++) {
+    const id = t[i++], ns = b36(t[i++]), sets = []
+    for (let j = 0; j < ns && i + 1 < t.length + 1; j++) sets.push([b36(t[i++]) / 10, b36(t[i++])])
+    s.ex.push({ id, sets })
+  }
+  s.u = s.f & 1 ? 'lb' : 'kg'
+  return s
+}
+// enlace del resumen: h-1-<minutos ahora>-<n> y por rutina <minutos>-<dia>-<seg>-<kcal>-<series>-<volumen>-<flags>
+function parseHist(t) {
+  const h = { now: new Date(b36(t[2]) * 60000), list: [] }
+  for (let i = 4, c = 0; c < b36(t[3]) && i + 6 < t.length + 1; c++, i += 7)
+    h.list.push({ d: new Date(b36(t[i]) * 60000), k: t[i + 1], dur: b36(t[i + 2]), kc: b36(t[i + 3]), n: b36(t[i + 4]), v: b36(t[i + 5]), f: b36(t[i + 6]) })
+  return h
+}
+
+// enlace de un periodo: p-1-<desde>-<hasta>-<parte>-<partes>-<dias>-<rutinas>-<min>-<kcal>-<series>-<vol>-<n>
+// y por rutina <min desde 'desde'>-<dia>-<min>-<kcal>-<series>-<vol>-<flags>
+function parsePeriod(t) {
+  const from = b36(t[2]) * 60000
+  const P = { from: new Date(from), to: new Date(b36(t[3]) * 60000), part: b36(t[4]), parts: b36(t[5]),
+    tot: { days: b36(t[6]), n: b36(t[7]), min: b36(t[8]), kc: b36(t[9]), sets: b36(t[10]), vol: b36(t[11]) }, list: [] }
+  for (let i = 13, c = 0; c < b36(t[12]) && i + 6 < t.length + 1; c++, i += 7)
+    P.list.push({ d: new Date(from + b36(t[i]) * 60000), k: t[i + 1], min: b36(t[i + 2]), kc: b36(t[i + 3]), n: b36(t[i + 4]), v: b36(t[i + 5]), f: b36(t[i + 6]) })
+  return P
+}
+const dkey = d => d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate()
+const MON = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x }
+const WD = 'dom lun mar mie jue vie sab'.split(' ')
+
+function calendars(P) {
+  const on = {}, stop = {}
+  P.list.forEach(s => { const k = dkey(s.d); if (s.f & 2) stop[k] = 1; else on[k] = 1 })
+  const last = new Date(Math.min(P.to.getTime() - 1, Date.now()))
+  let html = '', m = new Date(P.from.getFullYear(), P.from.getMonth(), 1)
+  for (let guard = 0; m <= last && guard < 14; guard++, m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+    const n = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(), lead = (m.getDay() + 6) % 7
+    let cells = '<span class="h">L</span><span class="h">M</span><span class="h">X</span><span class="h">J</span><span class="h">V</span><span class="h">S</span><span class="h">D</span>'
+    for (let i = 0; i < lead; i++) cells += '<span></span>'
+    for (let d = 1; d <= n; d++) {
+      const day = new Date(m.getFullYear(), m.getMonth(), d), k = dkey(day)
+      const out = day < new Date(P.from.getFullYear(), P.from.getMonth(), P.from.getDate()) || day > last
+      cells += '<span class="d' + (on[k] ? ' on' : stop[k] ? ' stop' : '') + (out ? ' out' : '') + '">' + d + '</span>'
+    }
+    html += '<div class="cal"><h3>' + MONTHS[m.getMonth()] + ' ' + m.getFullYear() + '</h3><div class="grid">' + cells + '</div></div>'
+  }
+  return '<div class="cals">' + html + '</div><p class="hint"><span class="dot on"></span> fuiste al gym &nbsp; <span class="dot stop"></span> paraste con ALTO</p>'
+}
+
+function showPeriod(P) {
+  const T = P.tot, L = P.list
+  const last = new Date(Math.min(P.to.getTime() - 1, Date.now()))
+  const weeks = Math.max(1, (last - P.from) / 6048e5)
+  // dias por semana
+  const W = []
+  for (let w = MON(P.from); w <= last; w = new Date(w.getFullYear(), w.getMonth(), w.getDate() + 7)) {
+    const end = new Date(w.getFullYear(), w.getMonth(), w.getDate() + 7), ds = {}
+    let min = 0
+    L.forEach(s => { if (s.d >= w && s.d < end) { ds[dkey(s.d)] = 1; min += s.min } })
+    W.push({ w, days: Object.keys(ds).length, min })
+  }
+  const wcols = W.map(x => '<div class="col cur"><small>' + x.days + '</small><i style="height:' + Math.round(Math.max(3, x.days / 7 * 118)) + 'px"></i></div>').join('')
+  const wlab = W.map(x => '<span>' + shortDate(x.w) + '</span>').join('')
+  // rutinas mas hechas
+  const cnt = {}; L.forEach(s => { cnt[s.k] = (cnt[s.k] || 0) + 1 })
+  const ks = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]), cmax = Math.max(1, ...ks.map(k => cnt[k]))
+  const top = ks.map(k => '<div class="ex"><div class="exh"><strong>' + esc(dayName(k)) + '</strong><em>' + cnt[k] + (cnt[k] === 1 ? ' vez' : ' veces') +
+    '</em></div><div class="bar"><i style="width:' + Math.max(4, cnt[k] / cmax * 100) + '%"></i></div></div>').join('')
+  const rows = L.slice().reverse().map(s => '<tr><td>' + WD[s.d.getDay()] + ' ' + shortDate(s.d) + '</td><td>' + esc(dayName(s.k)) +
+    (s.f & 2 ? ' <small style="color:var(--bad)">ALTO</small>' : '') + '</td><td class="n">' + s.min + '</td><td class="n">' + s.kc +
+    '</td><td class="n">' + s.n + '</td><td class="n">' + nf(s.v) + '</td></tr>').join('')
+  const range = P.from.getDate() + ' ' + MONTHS[P.from.getMonth()].slice(0, 3) + ' ' + P.from.getFullYear() + ' al ' +
+    last.getDate() + ' ' + MONTHS[last.getMonth()].slice(0, 3) + ' ' + last.getFullYear()
+  const partNote = P.parts > 1 ? '<p class="note">Parte ' + P.part + ' de ' + P.parts + ': los totales son de todo el periodo; el calendario y la lista muestran ' +
+    L.length + ' de ' + T.n + ' rutinas. Escanea los otros QR del reloj para ver el resto.</p>' : ''
+  app.innerHTML = '<div class="brand">GYM COLUMNA<span>Resumen del periodo</span></div>' +
+    '<section class="card"><h1>' + T.days + (T.days === 1 ? ' dia' : ' dias') + ' en el gym</h1><div class="when">' + range + '</div>' +
+    '<span class="tag">~' + (Math.round(T.days / weeks * 10) / 10) + ' dias por semana</span>' + partNote +
+    '<div class="stats">' + stat('~' + nf(T.kc), 'kcal aproximadas', 'kc') + stat(nf(T.min) + ' min', Math.round(T.min / 6) / 10 + ' horas') +
+    stat(T.n, 'rutinas') + stat(nf(T.sets), 'series') + '</div>' +
+    '<div class="stats one">' + stat(nf(T.vol), 'kg levantados en total') + '</div></section>' +
+    '<section class="card"><h2 style="margin-top:0">Calendario</h2>' + calendars(P) + '</section>' +
+    (W.length > 1 ? '<section class="card"><h2 style="margin-top:0">Dias por semana</h2><div class="cols">' + wcols + '</div><div class="labels">' + wlab +
+      '</div><p class="hint">Cada barra es una semana (empieza el lunes que dice abajo).</p></section>' : '') +
+    (top ? '<section class="card"><h2 style="margin-top:0">Rutinas que mas hiciste</h2>' + top + '</section>' : '') +
+    '<section class="card"><h2 style="margin-top:0">Cada dia</h2><table><thead><tr><th>Dia</th><th>Rutina</th><th class="n">Min</th><th class="n">kcal</th><th class="n">Series</th><th class="n">Volumen</th></tr></thead><tbody>' +
+    rows + '</tbody></table></section>' +
+    '<button id="cp">Copiar datos para Excel</button><p class="hint" id="msg">Para guardarla como imagen, toma una captura de pantalla.</p>' +
+    '<p class="foot">Calorias estimadas: 3.5 MET × tu peso × tiempo. Son aproximadas.</p>'
+  copyText = 'Fecha\tHora\tRutina\tMinutos\tkcal\tSeries\tVolumen\tDetenida\n' + L.map(s => [isoDate(s.d), two(s.d.getHours()) + ':' + two(s.d.getMinutes()),
+    dayName(s.k), s.min, s.kc, s.n, s.v, s.f & 2 ? 'si' : 'no'].join('\t')).join('\n')
+  document.title = 'Resumen ' + shortDate(P.from) + ' - ' + shortDate(last)
+}
+
+function stat(v, label, cls) { return '<div class="st ' + (cls || '') + '"><b>' + v + '</b><small>' + label + '</small></div>' }
+
+function showSession(s) {
+  const real = s.ex.filter(e => !(N.E[e.id] || [])[3])
+  const vols = real.map(e => e.sets.reduce((a, x) => a + x[0] * x[1], 0))
+  const vol = vols.reduce((a, v) => a + v, 0), max = Math.max(1, ...vols)
+  const series = real.reduce((a, e) => a + e.sets.length, 0)
+  const tags = (s.f & 2 ? '<span class="tag bad">Detenida con ALTO</span> ' : '') + (s.f & 4 ? '<span class="tag">Semana suave</span>' : '')
+  const rows = real.map((e, i) => {
+    const m = N.E[e.id] || [e.id, 1, 0], sec = m[2]
+    const chips = e.sets.map(x => '<span>' + (m[1] ? fw(x[0]) + '&thinsp;' + s.u + ' × ' : '') + x[1] + (sec ? ' s' : '') + '</span>').join('')
+    return '<div class="ex"><div class="exh"><strong>' + esc(exName(e.id)) + '</strong><em>' + e.sets.length + ' series' +
+      (vols[i] ? ' · ' + nf(vols[i]) + ' ' + s.u : '') + '</em></div>' +
+      (vols[i] ? '<div class="bar"><i style="width:' + Math.max(4, vols[i] / max * 100) + '%"></i></div>' : '<div style="height:8px"></div>') +
+      '<div class="chips">' + chips + '</div></div>'
+  }).join('')
+  app.innerHTML = '<div class="brand">GYM COLUMNA<span>Registro de rutina</span></div>' +
+    '<section class="card"><h1>' + esc(dayName(s.k)) + '</h1><div class="when">' + longDate(s.d) + '</div>' + tags +
+    '<div class="stats">' + stat('~' + nf(s.kc), 'kcal aproximadas', 'kc') + stat(Math.round(s.dur / 60) + ' min', 'de entrenamiento') +
+    stat(series, 'series') + stat(nf(vol), s.u + ' levantados') + '</div></section>' +
+    '<section class="card"><h2 style="margin-top:0">Ejercicios</h2>' + (rows || '<p>Sin series registradas.</p>') + '</section>' +
+    '<button id="cp">Copiar datos para Excel</button><p class="hint" id="msg">Para guardarla como imagen, toma una captura de pantalla.</p>' +
+    '<p class="foot">Calorias estimadas: 3.5 MET × tu peso × tiempo. Son aproximadas.</p>'
+  copyText = 'Fecha\tHora\tRutina\tEjercicio\tSerie\tPeso (' + s.u + ')\tReps\n' + real.map(e => e.sets.map((x, j) =>
+    [isoDate(s.d), two(s.d.getHours()) + ':' + two(s.d.getMinutes()), dayName(s.k), exName(e.id), j + 1, fw(x[0]), x[1]].join('\t')).join('\n')).join('\n')
+  document.title = dayName(s.k) + ' ' + shortDate(s.d)
+}
+
+function showHist(h) {
+  const L = h.list.slice().sort((a, b) => a.d - b.d)
+  const ws = new Date(h.now); ws.setHours(0, 0, 0, 0); ws.setDate(ws.getDate() - (ws.getDay() + 6) % 7)
+  const wk = L.filter(s => s.d >= ws)
+  const sum = (a, f) => a.reduce((x, s) => x + f(s), 0)
+  const max = Math.max(1, ...L.map(s => s.kc))
+  const cols = L.map(s => '<div class="col' + (s.d >= ws ? ' cur' : '') + '"><small>' + s.kc + '</small><i style="height:' + Math.round(Math.max(4, s.kc / max * 118)) + 'px"></i></div>').join('')
+  const labels = L.map(s => '<span>' + shortDate(s.d) + '</span>').join('')
+  const rows = L.slice().reverse().map(s => '<tr><td>' + shortDate(s.d) + '</td><td>' + esc(dayName(s.k)) + (s.f & 2 ? ' <small style="color:var(--bad)">ALTO</small>' : '') +
+    '</td><td class="n">' + Math.round(s.dur / 60) + '</td><td class="n">' + s.kc + '</td><td class="n">' + s.n + '</td><td class="n">' + nf(s.v) + '</td></tr>').join('')
+  app.innerHTML = '<div class="brand">GYM COLUMNA<span>Resumen al ' + shortDate(h.now) + '</span></div>' +
+    '<section class="card"><h1>' + (wk.length ? wk.length + (wk.length === 1 ? ' rutina' : ' rutinas') + ' esta semana' : 'Tu resumen') + '</h1>' +
+    '<div class="when">Ultimas ' + L.length + ' rutinas registradas en el reloj</div>' +
+    '<div class="stats">' + stat('~' + nf(sum(wk, s => s.kc)), 'kcal esta semana', 'kc') + stat(Math.round(sum(wk, s => s.dur) / 60) + ' min', 'esta semana') +
+    stat(nf(sum(L, s => s.n)), 'series en total') + stat('~' + nf(sum(L, s => s.kc)), 'kcal en total') + '</div>' +
+    (L.length ? '<h2>Calorias por rutina</h2><div class="cols">' + cols + '</div><div class="labels">' + labels + '</div>' +
+      '<p class="hint">En verde, las de esta semana.</p>' : '') + '</section>' +
+    '<section class="card"><h2 style="margin-top:0">Historial</h2><table><thead><tr><th>Fecha</th><th>Rutina</th><th class="n">Min</th><th class="n">kcal</th><th class="n">Series</th><th class="n">Volumen</th></tr></thead><tbody>' +
+    rows + '</tbody></table></section>' +
+    '<button id="cp">Copiar datos para Excel</button><p class="hint" id="msg">Para guardarla como imagen, toma una captura de pantalla.</p>' +
+    '<p class="foot">Calorias estimadas: 3.5 MET × tu peso × tiempo. Son aproximadas.</p>'
+  copyText = 'Fecha\tRutina\tMinutos\tkcal\tSeries\tVolumen\n' + L.map(s => [isoDate(s.d), dayName(s.k), Math.round(s.dur / 60), s.kc, s.n, s.v].join('\t')).join('\n')
+  document.title = 'Resumen Gym Columna'
+}
+
+function showEmpty() {
+  app.innerHTML = '<div class="brand">GYM COLUMNA</div><section class="card"><h1>Tu registro del gym</h1>' +
+    '<p>Esta pagina dibuja la tarjeta de tus rutinas. Los datos viajan dentro del enlace y no se guardan en ningun servidor.</p><ol>' +
+    '<li>En el reloj abre <b>Historial</b>.</li><li>Toca <b>RESUMEN</b>, elige el periodo (semana, mes, 3 meses o tus fechas) y toca <b>EXPORTAR</b>. O abre una rutina y toca <b>EXPORTAR ESTA RUTINA</b>.</li>' +
+    '<li>Escanea el codigo con la camara del celular y abre el enlace.</li></ol></section>'
+}
+
+function render() {
+  const t = decodeURIComponent(location.hash.slice(1)).toLowerCase().split('-')
+  try {
+    if (t[0] === 'r' && t.length > 8) return showSession(parseSession(t))
+    if (t[0] === 'h' && t.length > 3) return showHist(parseHist(t))
+    if (t[0] === 'p' && t.length > 12) return showPeriod(parsePeriod(t))
+  } catch (e) { console.error('tarjeta', e) }
+  showEmpty()
+}
+render()
+addEventListener('hashchange', render)
+app.addEventListener('click', async ev => {
+  if (ev.target.id !== 'cp') return
+  const msg = document.getElementById('msg')
+  try { await navigator.clipboard.writeText(copyText); msg.textContent = 'Copiado. Pegalo en Excel o en una hoja de calculo.' }
+  catch (e) { msg.textContent = 'Tu navegador no dejo copiar. Toma una captura de pantalla.' }
+})
+}
+</script>
+</body>
+</html>
